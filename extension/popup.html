@@ -1,19 +1,70 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>Image Predictions</title>
+    <meta charset="UTF-8" />
+    <title>AI Image Detector</title>
     <style>
-      body { font-family: Arial, sans-serif; width: 300px; padding: 10px; }
-      h3 { margin: 10px 0 5px; }
-      ul { padding-left: 20px; }
-      li { margin-bottom: 5px; }
-      .image-block { margin-bottom: 15px; }
+      body {
+        font-family: Arial, sans-serif;
+        width: 360px;
+        padding: 12px;
+        margin: 0;
+        color: #232323;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 10px;
+      }
+      .sub {
+        margin: 0 0 12px;
+        color: #555;
+        font-size: 12px;
+      }
+      .chip {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .chip.alert {
+        background: #fce8e6;
+        color: #b42318;
+      }
+      .chip.ok {
+        background: #e6f4ea;
+        color: #1e7b34;
+      }
+      .item {
+        border: 1px solid #ececec;
+        border-radius: 8px;
+        padding: 8px;
+        margin-top: 8px;
+      }
+      .conf {
+        font-weight: 700;
+      }
+      .url {
+        font-size: 11px;
+        color: #666;
+        margin-top: 6px;
+        word-break: break-all;
+      }
+      ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+      li {
+        margin-bottom: 4px;
+        font-size: 12px;
+      }
     </style>
   </head>
   <body>
-    <h2>Image Predictions</h2>
-    <button id="getImagesBtn">Get Images & Predict</button>
-    <div id="results"></div>
+    <h2>AI Image Detector</h2>
+    <p class="sub" id="meta">Waiting for page scan...</p>
+    <div id="status"></div>
+    <div id="list"></div>
 
     <script src="popup.js"></script>
   </body>

@@ -1,38 +1,62 @@
-document.getElementById('getImagesBtn').addEventListener('click', async () => {
-    const resultsDiv = document.getElementById('results');
-    resultsDiv.innerHTML = "Collecting images...";
+const meta = document.getElementById("meta");
+const status = document.getElementById("status");
+const list = document.getElementById("list");
 
-    // Get the active tab
-    let [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+function createChip(text, isAlert) {
+  const chip = document.createElement("span");
+  chip.className = `chip ${isAlert ? "alert" : "ok"}`;
+  chip.textContent = text;
+  return chip;
+}
 
-    // Inject content script to collect images
-    chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        files: ['content.js']
-    });
+function renderFlag(item) {
+  const card = document.createElement("div");
+  card.className = "item";
 
-    // Listen for background response
-    chrome.runtime.onMessage.addListener(function listener(message, sender, sendResponse) {
-        if (message.predictions) {
-            resultsDiv.innerHTML = ""; // clear loading
-            message.predictions.forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'image-block';
-                const urlP = document.createElement('p');
-                urlP.textContent = item.url;
-                div.appendChild(urlP);
+  const conf = document.createElement("div");
+  conf.className = "conf";
+  conf.textContent = `Confidence: ${(item.confidence * 100).toFixed(1)}%`;
+  card.appendChild(conf);
 
-                const ul = document.createElement('ul');
-                item.predictions.forEach(([label, prob]) => {
-                    const li = document.createElement('li');
-                    li.textContent = `${label}: ${(prob*100).toFixed(1)}%`;
-                    ul.appendChild(li);
-                });
-                div.appendChild(ul);
-                resultsDiv.appendChild(div);
-            });
+  const reasonTitle = document.createElement("div");
+  reasonTitle.textContent = "Why it looks AI-generated:";
+  reasonTitle.style.marginTop = "6px";
+  card.appendChild(reasonTitle);
 
-            chrome.runtime.onMessage.removeListener(listener); // remove listener
-        }
-    });
+  const reasons = document.createElement("ul");
+  (item.explanation?.reasons || []).forEach((reason) => {
+    const li = document.createElement("li");
+    li.textContent = reason;
+    reasons.appendChild(li);
+  });
+  card.appendChild(reasons);
+
+  const source = document.createElement("div");
+  source.className = "url";
+  source.textContent = item.src || "Unknown source image";
+  card.appendChild(source);
+
+  return card;
+}
+
+chrome.storage.local.get(["latestScan"], ({ latestScan }) => {
+  if (!latestScan) {
+    meta.textContent = "No scans yet. Open any webpage with images to start passive analysis.";
+    status.appendChild(createChip("Idle", false));
+    return;
+  }
+
+  const when = new Date(latestScan.timestamp).toLocaleTimeString();
+  meta.textContent = `Last scan: ${when} • ${latestScan.total} image(s) analyzed`;
+
+  if (latestScan.flaggedCount > 0) {
+    status.appendChild(createChip(`${latestScan.flaggedCount} flagged`, true));
+  } else {
+    status.appendChild(createChip("No AI-generated images flagged", false));
+  }
+
+  list.innerHTML = "";
+  latestScan.flagged.forEach((item) => {
+    list.appendChild(renderFlag(item));
+  });
 });

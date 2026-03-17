@@ -1,6 +1,18 @@
-# Running the Extension
+# Chrome Extension (AI Image Detector)
 
-1. Run a local webpage on http://localhost:8000
-2. Start the server by running python server.py in the console (ensure it is running on http://localhost:5000)
-3. Add the extension to Chrome
-4. Open the webpage on http://localhost:8000 to see the detections
+## Behavior
+- Runs passively on page load (`content.js`).
+- Collects eligible images from the webpage.
+- Sends image data to `http://localhost:5000/upload_images`.
+- Draws a small confidence tag on each image.
+- Stores latest scan data for popup rendering.
+
+## Files
+- `manifest.json` — MV3 configuration.
+- `content.js` — image collection, API calls, page tags.
+- `background.js` — stores latest scan and updates badge count.
+- `popup.html`, `popup.js` — displays flagged images and explanations.
+
+## Notes
+- This extension relies on a local backend server.
+- Some cross-origin images may not be readable in a canvas due to browser security constraints.
